@@ -1,0 +1,34 @@
+version: 2
+
+models:
+  - name: int_hsp_station_calls
+    description: >
+      Deduplicated historical railway station calls.
+      The intended grain is one row per railway service
+      identifier and location sequence.
+
+      Identical observations collected through multiple
+      corridor datasets are collapsed into a single record.
+      Conflicting versions are retained and detected by
+      the composite uniqueness data test.
+
+    columns:
+      - name: rid
+        description: Railway service identifier.
+        data_tests:
+          - not_null
+
+      - name: sequence
+        description: Location sequence within the service.
+        data_tests:
+          - not_null
+
+      - name: service_date
+        description: Operating date of the service.
+        data_tests:
+          - not_null
+
+      - name: station_code
+        description: CRS code of the observed station.
+        data_tests:
+          - not_null

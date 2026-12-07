@@ -1,0 +1,232 @@
+version: 2
+
+models:
+  - name: dim_corridors
+    description: >
+      Reference dimension describing directional
+      passenger railway corridors.
+
+    columns:
+      - name: corridor_code
+        data_tests:
+          - not_null
+          - unique
+
+      - name: origin_crs
+        data_tests:
+          - not_null
+
+      - name: destination_crs
+        data_tests:
+          - not_null
+
+  - name: fct_services
+    description: >
+      Historical railway services aggregated from
+      deduplicated station calls. One row per RID.
+
+    columns:
+      - name: rid
+        data_tests:
+          - not_null
+          - unique
+
+      - name: service_date
+        data_tests:
+          - not_null
+
+      - name: toc
+        data_tests:
+          - not_null
+
+  - name: bridge_service_corridors
+    description: >
+      Many-to-many relationship between historical
+      railway services and directional corridors.
+      One row per RID and corridor combination.
+
+    columns:
+      - name: rid
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('fct_services')
+                field: rid
+
+      - name: corridor_code
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_corridors')
+                field: corridor_code
+
+  - name: fct_station_calls
+    description: >
+      Deduplicated historical railway station calls,
+      enriched with independently calculated delays,
+      timestamp quality flags and observation statuses.
+
+      The grain is one row per RID and location sequence.
+      Original timestamps and delay values are preserved.
+
+    columns:
+      - name: rid
+        description: Railway service identifier.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('fct_services')
+                field: rid
+
+      - name: sequence
+        description: Location sequence within the service.
+        data_tests:
+          - not_null
+
+      - name: station_code
+        data_tests:
+          - not_null
+
+      - name: service_date
+        data_tests:
+          - not_null
+
+      - name: calculated_arrival_delay_min
+        description: >
+          Arrival delay independently calculated
+          from scheduled and actual timestamps.
+
+      - name: valid_arrival_delay_min
+        description: >
+          Calculated arrival delay satisfying the
+          configured plausibility thresholds.
+
+      - name: valid_departure_delay_min
+        description: >
+          Calculated departure delay satisfying the
+          configured plausibility thresholds.
+
+      - name: is_valid_arrival_delay
+        data_tests:
+          - not_null
+
+      - name: is_valid_departure_delay
+        data_tests:
+          - not_null
+
+      - name: arrival_observation_status
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  - not_scheduled
+                  - missing_observation
+                  - suspect_timestamp
+                  - observed
+
+      - name: departure_observation_status
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  - not_scheduled
+                  - missing_observation
+                  - suspect_timestamp
+                  - observed
+
+  - name: fct_corridor_journeys
+    description: >
+      Passenger-oriented historical railway journeys
+      between predefined corridor endpoints.
+
+      The grain is one row per RID and corridor code.
+
+      All service-corridor memberships are retained,
+      including journeys with missing actual observations.
+
+      Delay and duration metrics are independently
+      validated according to their observation requirements.
+
+    columns:
+      - name: rid
+        description: Railway service identifier.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('fct_services')
+                field: rid
+
+      - name: corridor_code
+        description: Corridor identifier.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_corridors')
+                field: corridor_code
+
+      - name: service_date
+        data_tests:
+          - not_null
+
+      - name: scheduled_duration_min
+        description: Scheduled endpoint journey duration in minutes.
+        data_tests:
+          - not_null
+
+      - name: calculated_actual_duration_min
+        description: >
+          Unvalidated difference between observed
+          endpoint timestamps.
+
+      - name: actual_duration_min
+        description: >
+          Observed journey duration satisfying
+          endpoint and duration quality criteria.
+
+      - name: excess_duration_min
+        description: >
+          Valid actual duration minus scheduled duration.
+          Negative values indicate a shorter journey
+          than scheduled.
+
+      - name: delay_change_min
+        description: >
+          Destination arrival delay minus origin departure
+          delay. Negative values indicate delay recovery.
+
+      - name: is_valid_scheduled_duration
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [true]
+                quote: false
+
+      - name: is_valid_actual_duration
+        data_tests:
+          - not_null
+
+      - name: has_complete_observation
+        data_tests:
+          - not_null
+
+      - name: journey_observation_status
+        description: >
+          Availability of actual departure and arrival
+          observations, independently of their validity.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  - both_observed
+                  - departure_only
+                  - arrival_only
+                  - neither_observed

@@ -1,0 +1,540 @@
+.historical-dashboard {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  min-width: 0;
+}
+
+.historical-panel {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 1.5rem;
+  min-width: 0;
+}
+
+.historical-panel h2 {
+  margin-top: 0;
+  margin-bottom: 0.6rem;
+  font-size: 1.2rem;
+}
+
+.historical-filter-label {
+  display: block;
+  font-size: 0.9rem;
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+}
+
+.historical-corridor-select {
+  max-width: 500px;
+  font-size: 1rem;
+}
+
+.historical-sampling {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  color: #475569;
+}
+
+.historical-sampling strong {
+  color: #1e293b;
+}
+
+.historical-description {
+  color: #64748b;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  margin-top: 0;
+}
+
+.historical-note {
+  color: #64748b;
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+
+.historical-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.historical-metric-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 1.2rem;
+  min-width: 0;
+}
+
+.historical-metric-label {
+  color: #475569;
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.historical-metric-value {
+  color: #1d4ed8;
+  font-size: 1.9rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.historical-metric-description {
+  color: #64748b;
+  font-size: 0.78rem;
+  line-height: 1.4;
+}
+
+.historical-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.historical-stat-grid .historical-metric-card {
+  background: #f8fafc;
+}
+
+.historical-stat-grid .historical-metric-value {
+  font-size: 1.6rem;
+}
+
+
+/* Arrival outcomes */
+
+.outcome-bar {
+  display: flex;
+  height: 26px;
+  overflow: hidden;
+  border-radius: 6px;
+  background: #e2e8f0;
+  margin: 1.5rem 0;
+}
+
+.outcome-satisfactory {
+  background: #16a34a;
+}
+
+.outcome-late {
+  background: #dc2626;
+}
+
+.outcome-unknown {
+  background: #94a3b8;
+}
+
+.outcome-legend {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+}
+
+.outcome-legend-row {
+  display: grid;
+  grid-template-columns: 12px minmax(0, 1fr) auto 65px;
+  align-items: center;
+  gap: 0.7rem;
+  font-size: 0.9rem;
+}
+
+.outcome-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+}
+
+.outcome-label {
+  color: #475569;
+}
+
+.outcome-count {
+  text-align: right;
+  color: #64748b;
+  font-variant-numeric: tabular-nums;
+}
+
+.outcome-legend-row strong {
+  font-variant-numeric: tabular-nums;
+}
+
+
+/* Tablet and mobile */
+
+@media (max-width: 900px) {
+  .historical-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 700px) {
+  .historical-dashboard {
+    gap: 14px;
+  }
+
+  .historical-panel {
+    padding: 16px;
+  }
+
+  .historical-metrics {
+    gap: 10px;
+  }
+
+  .historical-metric-card {
+    padding: 14px;
+    gap: 0.5rem;
+  }
+
+  .historical-metric-value {
+    font-size: 1.55rem;
+  }
+
+  .historical-metric-label {
+    font-size: 0.82rem;
+  }
+
+  .historical-metric-description {
+    font-size: 0.75rem;
+  }
+
+  .historical-stat-grid {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .historical-stat-grid .historical-metric-card {
+    gap: 0.3rem;
+  }
+
+  .outcome-legend-row {
+    grid-template-columns: 10px minmax(0, 1fr) auto 42px;
+    gap: 0.5rem;
+    font-size: 0.78rem;
+  }
+
+  .outcome-dot {
+    width: 10px;
+    height: 10px;
+  }
+}
+
+/* Historical charts */
+
+.historical-chart-container {
+  width: 100%;
+  height: 350px;
+  min-width: 0;
+  margin: 1.25rem 0;
+}
+
+.historical-chart-tooltip {
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 12px;
+  box-shadow: 0 4px 12px rgb(15 23 42 / 12%);
+  font-size: 0.8rem;
+  color: #1e293b;
+  max-width: min(320px, 80vw);
+}
+
+.historical-chart-tooltip > strong {
+  font-size: 0.9rem;
+}
+
+.historical-chart-tooltip p {
+  color: #64748b;
+  margin: 0.5rem 0 0.8rem;
+}
+
+.chart-tooltip-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  margin: 0.4rem 0;
+}
+
+.chart-tooltip-row span {
+  color: #475569;
+}
+
+.chart-tooltip-row strong {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.historical-chart-tooltip hr {
+  border: 0;
+  border-top: 1px solid #e2e8f0;
+  margin: 0.8rem 0;
+}
+
+@media (max-width: 700px) {
+  .historical-chart-container {
+    height: 300px;
+    margin: 1rem 0;
+  }
+
+  .historical-chart-tooltip {
+    font-size: 0.72rem;
+    padding: 10px;
+  }
+
+  .chart-tooltip-row {
+    gap: 0.5rem;
+  }
+}
+/* Historical daily trends */
+
+.historical-date-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 1rem;
+  margin: 1.25rem 0;
+}
+
+.historical-date-controls label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: #475569;
+}
+
+.historical-date-controls input,
+.historical-date-controls button {
+  font: inherit;
+  padding: 0.65rem 0.8rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  background: white;
+  color: #1e293b;
+  min-height: 40px;
+  box-sizing: border-box;
+}
+
+.historical-date-controls button {
+  cursor: pointer;
+  background: #f1f5f9;
+}
+
+.historical-date-controls button:hover {
+  background: #e2e8f0;
+}
+
+.historical-trend-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.5rem;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 1rem;
+  margin: 1rem 0 1.5rem;
+  font-size: 0.85rem;
+  color: #64748b;
+}
+
+.historical-trend-summary strong {
+  color: #1e293b;
+  font-size: 1rem;
+}
+
+.historical-trend-chart {
+  min-width: 0;
+  margin-top: 1.5rem;
+}
+
+.historical-trend-chart h3 {
+  font-size: 1rem;
+  color: #1e293b;
+  margin-bottom: 0.5rem;
+}
+
+.historical-trend-chart .historical-chart-container {
+  height: 280px;
+}
+
+.coverage-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem 1.25rem;
+  font-size: 0.75rem;
+  color: #475569;
+}
+
+.coverage-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.coverage-legend i {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  border-radius: 2px;
+}
+
+@media (max-width: 700px) {
+
+  .historical-date-controls {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+  }
+
+  .historical-date-controls label {
+    min-width: 0;
+  }
+
+  .historical-date-controls input {
+    width: 100%;
+    min-width: 0;
+    font-size: 0.85rem;
+  }
+
+  .historical-date-controls button {
+    grid-column: 1 / -1;
+  }
+
+  .historical-trend-summary {
+    gap: 0.5rem 1rem;
+    padding: 0.75rem;
+  }
+
+  .historical-trend-chart .historical-chart-container {
+    height: 240px;
+  }
+
+}
+
+/* Historical coverage calendar */
+
+.coverage-calendar-scroll {
+  width: 100%;
+  overflow-x: auto;
+  padding: 1rem 0;
+  margin-bottom: 0.75rem;
+}
+
+.coverage-calendar-grid {
+  display: grid;
+  gap: 4px;
+  width: max-content;
+  min-width: max-content;
+  align-items: center;
+  margin-inline: auto;
+}
+
+.calendar-row {
+  display: contents;
+}
+
+.calendar-month {
+  font-size: 0.72rem;
+  color: #64748b;
+  white-space: nowrap;
+  height: 20px;
+}
+
+.calendar-weekday {
+  font-size: 0.72rem;
+  color: #64748b;
+}
+
+.calendar-cell,
+.calendar-empty {
+  width: 18px;
+  height: 18px;
+  box-sizing: border-box;
+  border-radius: 3px;
+}
+
+.calendar-cell {
+  padding: 0;
+  border: 1px solid transparent;
+  cursor: pointer;
+}
+
+.calendar-cell:hover {
+  border-color: #475569;
+}
+
+.calendar-cell:focus-visible,
+.calendar-cell.calendar-selected {
+  outline: 2px solid #1e293b;
+  outline-offset: 1px;
+}
+
+.calendar-empty {
+  background: transparent;
+}
+
+.calendar-unsampled {
+  background: #e2e8f0;
+}
+
+.calendar-unavailable {
+  background: #94a3b8;
+}
+
+.calendar-low {
+  background: #dc2626;
+}
+
+.calendar-medium {
+  background: #d97706;
+}
+
+.calendar-high {
+  background: #16a34a;
+}
+
+.calendar-date-detail {
+  min-height: 65px;
+  box-sizing: border-box;
+  margin-top: 1rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  background: #f8fafc;
+  font-size: 0.85rem;
+  color: #64748b;
+}
+
+.calendar-date-detail strong {
+  color: #1e293b;
+}
+
+.calendar-date-detail p {
+  margin: 0.5rem 0 0;
+}
+
+.calendar-detail-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  margin-top: 0.5rem;
+}
+
+@media (max-width: 700px) {
+
+  .calendar-detail-metrics {
+    gap: 0.4rem 0.75rem;
+  }
+
+  .calendar-date-detail {
+    padding: 0.75rem;
+  }
+
+}

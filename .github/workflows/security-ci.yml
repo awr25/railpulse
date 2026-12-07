@@ -1,0 +1,45 @@
+name: Security CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  secret-scanning:
+    name: Git history secret scanning
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Install Gitleaks
+        env:
+          GITLEAKS_VERSION: "8.30.1"
+        run: |
+          INSTALL_DIR="$RUNNER_TEMP/gitleaks"
+          mkdir -p "$INSTALL_DIR"
+
+          curl --fail --silent --show-error --location \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" \
+            --output "$INSTALL_DIR/gitleaks.tar.gz"
+
+          tar -xzf "$INSTALL_DIR/gitleaks.tar.gz" \
+            -C "$INSTALL_DIR" gitleaks
+
+          echo "$INSTALL_DIR" >> "$GITHUB_PATH"
+
+      - name: Display Gitleaks version
+        run: gitleaks version
+
+      - name: Scan Git history for secrets
+        run: |
+          gitleaks git . \
+            --log-opts="--all" \
+            --redact=100

@@ -1,0 +1,66 @@
+# Virtual environments
+rpvenv/
+.venv/
+venv/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# OS / editor
+.DS_Store
+.vscode/
+.idea/
+
+# Models/data
+models/*.joblib
+
+
+# Analytics virtual environment
+.dbtvenv/
+
+# Local databases
+*.sqlite3
+*.sqlite3-shm
+*.sqlite3-wal
+*.duckdb
+*.duckdb.wal
+
+# dbt generated artifacts
+analytics/target/
+analytics/dbt_packages/
+analytics/logs/
+analytics/.user.yml
+
+# Frontend generated artifacts
+frontend/node_modules/
+frontend/dist/
+
+# Local diagnostic captures
+*.log
+/dargrab*.txt
+/ecml_live_*.txt
+/ecmlwatchtest.txt
+
+# Temporary development archives
+/railpulse_lifecycle_phase2.zip
+/railpulse_phase2_api_files.zip
+
+# Local backup scripts
+/scripts/watch_ecml_integrated_orig.py
+
+# Local datasets and analytical warehouses
+# Excluded from source control for licensing and reproducibility reasons
+/data/
+
+# Locally trained machine learning model artefacts
+/models/

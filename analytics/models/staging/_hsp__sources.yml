@@ -1,0 +1,24 @@
+version: 2
+
+sources:
+  - name: hsp
+    description: >
+      Historical Service Performance data collected
+      from the Rail Delivery Group Darwin HSP API
+      and parsed into Parquet files.
+
+    tables:
+      - name: observations
+        description: >
+          Historical station observations collected
+          for selected directional railway corridors.
+          Individual services may appear in more than
+          one corridor dataset.
+
+        meta:
+          external_location: >
+            read_parquet(
+              '{{ env_var("RAILPULSE_ROOT") }}/data/processed/hsp/*.parquet',
+              filename = true,
+              union_by_name = true
+            )

@@ -1,0 +1,62 @@
+name: Python CI
+
+on:
+  push:
+    paths:
+      - "src/**"
+      - "tests/**"
+      - "scripts/**"
+      - "requirements.txt"
+      - ".github/workflows/python-ci.yml"
+
+  pull_request:
+    paths:
+      - "src/**"
+      - "tests/**"
+      - "scripts/**"
+      - "requirements.txt"
+      - ".github/workflows/python-ci.yml"
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  python:
+    name: Python application tests
+    runs-on: ubuntu-24.04
+
+    env:
+      PYTHONPATH: src
+      RAILPULSE_ENABLE_LIVE: "false"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.14.4"
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: Display environment versions
+        run: |
+          python --version
+          python -m pip --version
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+
+      - name: Check dependency consistency
+        run: python -m pip check
+
+      - name: Check Python source syntax
+        run: python -m compileall -q src scripts tests
+
+      - name: Run automated tests
+        run: python -m pytest tests/ -v --tb=short

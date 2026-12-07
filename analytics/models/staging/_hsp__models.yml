@@ -1,0 +1,47 @@
+version: 2
+
+models:
+  - name: stg_hsp_observations
+    description: >
+      Standardised historical railway station observations.
+      The grain is one observation per source record.
+      Duplicate station calls across corridors are retained
+      intentionally at this stage.
+
+    columns:
+      - name: rid
+        description: Railway service identifier.
+        data_tests:
+          - not_null
+
+      - name: service_date
+        description: Operating date of the railway service.
+        data_tests:
+          - not_null
+
+      - name: sequence
+        description: Location sequence within the service.
+        data_tests:
+          - not_null
+
+      - name: station_code
+        description: CRS code of the observed station.
+        data_tests:
+          - not_null
+
+      - name: corridor_code
+        description: Directional corridor used for data collection.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  - cbg_kgx
+                  - edb_yrk
+                  - pbo_yrk
+                  - yrk_pbo
+
+      - name: source_file
+        description: Parquet file from which the observation originated.
+        data_tests:
+          - not_null

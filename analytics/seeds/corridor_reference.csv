@@ -1,0 +1,5 @@
+corridor_code,corridor_name,origin_crs,destination_crs
+cbg_kgx,Cambridge to London Kings Cross,CBG,KGX
+edb_yrk,Edinburgh to York,EDB,YRK
+pbo_yrk,Peterborough to York,PBO,YRK
+yrk_pbo,York to Peterborough,YRK,PBO

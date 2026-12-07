@@ -1,0 +1,25 @@
+RailPulse
+Copyright 2026 Alan Roberts
+
+RailPulse is licensed under the Apache License, Version 2.0.
+
+RailPulse includes passenger station reference information
+derived from the Department for Transport's National Public
+Transport Access Nodes (NaPTAN) dataset.
+
+Contains public sector information licensed under the
+Open Government Licence v3.0.
+
+RailPulse can operate with railway data supplied by Rail
+Delivery Group (National Rail) through the Rail Data
+Marketplace, subject to separately applicable data licences.
+
+The Apache License does not grant rights to third-party
+railway datasets, restricted empirical research outputs
+or separately licensed materials.
+
+RailPulse is an independent project and is not endorsed
+by or affiliated with Rail Delivery Group, National Rail,
+the Rail Data Marketplace or the Department for Transport.
+
+See docs/data_sources_and_licensing.md for further information.

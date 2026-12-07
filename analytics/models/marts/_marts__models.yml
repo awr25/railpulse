@@ -1,0 +1,118 @@
+version: 2
+
+models:
+
+  - name: mart_corridor_performance
+    description: >
+      Overall historical performance statistics
+      for each sampled railway corridor.
+
+      Delay percentages are conditional on valid
+      arrival observations. Observation coverage
+      is reported separately.
+
+    columns:
+      - name: corridor_code
+        data_tests:
+          - not_null
+          - unique
+          - relationships:
+              arguments:
+                to: ref('dim_corridors')
+                field: corridor_code
+
+      - name: journey_count
+        data_tests:
+          - not_null
+
+      - name: valid_arrival_count
+        data_tests:
+          - not_null
+
+      - name: valid_arrival_coverage_pct
+        data_tests:
+          - not_null
+
+  - name: mart_corridor_daily
+    description: >
+      Daily historical journey performance statistics.
+      Only dates containing journey records are included.
+
+      Grain is corridor and service date.
+
+    columns:
+      - name: corridor_code
+        data_tests:
+          - not_null
+
+      - name: service_date
+        data_tests:
+          - not_null
+
+      - name: journey_count
+        data_tests:
+          - not_null
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns:
+              - corridor_code
+              - service_date
+
+  - name: mart_corridor_hourly
+    description: >
+      Historical journey performance grouped by
+      scheduled departure hour.
+
+      Grain is corridor and departure hour.
+
+    columns:
+      - name: corridor_code
+        data_tests:
+          - not_null
+
+      - name: departure_hour
+        data_tests:
+          - not_null
+
+      - name: journey_count
+        data_tests:
+          - not_null
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns:
+              - corridor_code
+              - departure_hour
+
+  - name: mart_corridor_coverage
+    description: >
+      Continuous calendar of historical data
+      availability and observation completeness
+      for each corridor.
+
+      Dates without journey records have zero counts
+      and null observation coverage percentages.
+
+    columns:
+      - name: corridor_code
+        data_tests:
+          - not_null
+
+      - name: service_date
+        data_tests:
+          - not_null
+
+      - name: has_historical_data
+        data_tests:
+          - not_null
+
+      - name: journey_count
+        data_tests:
+          - not_null
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns:
+              - corridor_code
+              - service_date

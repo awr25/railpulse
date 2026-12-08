@@ -5,15 +5,13 @@ on:
     paths:
       - "notebooks/**"
       - "scripts/audit_public_notebooks.py"
+      - "scripts/publication_notebook_checks.py"
+      - "scripts/check_documentation_links.py"
+      - "**/*.md"
       - "requirements-dev.txt"
       - ".github/workflows/notebook-ci.yml"
 
   pull_request:
-    paths:
-      - "notebooks/**"
-      - "scripts/audit_public_notebooks.py"
-      - "requirements-dev.txt"
-      - ".github/workflows/notebook-ci.yml"
 
   workflow_dispatch:
 
@@ -48,3 +46,6 @@ jobs:
         run: |
           python scripts/audit_public_notebooks.py \
             --notebook-dir notebooks
+
+      - name: Validate documentation links
+        run: python scripts/check_documentation_links.py

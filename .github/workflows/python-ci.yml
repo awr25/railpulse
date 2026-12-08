@@ -10,12 +10,6 @@ on:
       - ".github/workflows/python-ci.yml"
 
   pull_request:
-    paths:
-      - "src/**"
-      - "tests/**"
-      - "scripts/**"
-      - "requirements.txt"
-      - ".github/workflows/python-ci.yml"
 
   workflow_dispatch:
 

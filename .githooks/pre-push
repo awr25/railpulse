@@ -1,0 +1,6 @@
+#!/bin/sh
+set -eu
+
+ROOT="$(git rev-parse --show-toplevel)"
+
+exec python3 "$ROOT/scripts/publication_hooks.py" pre-push

@@ -23,6 +23,8 @@ The following environment has been validated:
 | Component | Version |
 |---|---|
 | Python | 3.14.4 |
+| Git | 2.53.0 |
+| Gitleaks | 8.30.1 |
 | Node.js | 22.22.1 |
 | npm | 9.2.0 |
 | dbt Core | 1.12.7 |
@@ -100,6 +102,21 @@ Alternatively, specify the variable for an individual command:
 ```bash
 RAILPULSE_ENABLE_LIVE=false PYTHONPATH=src python -m pytest tests/
 ```
+
+### 2.3 Publication safeguard dependencies
+
+The local publication hooks require Git, Python 3 and Gitleaks on `PATH`.
+They use only the Python standard library and do not require either virtual
+environment to be active. Gitleaks 8.30.1 has been validated locally.
+Install Gitleaks from a trusted distribution and verify the installation:
+
+```bash
+git --version
+python3 --version
+gitleaks version
+```
+
+See section 8 for hook activation and publication policy.
 
 ## 3. Application configuration
 
@@ -412,6 +429,8 @@ The test suite covers components including:
 - Live service lifecycle management.
 - Historical DuckDB repository.
 - FastAPI endpoints.
+- Publication file and notebook audits.
+- Git hook integration using disposable repositories and a simulated secret scanner.
 
 Historical repository and API tests use synthetic analytical fixtures rather than requiring the production analytical warehouse.
 
@@ -471,6 +490,9 @@ The validated development baseline is:
 |---|---|
 | Python dependency consistency | Passed |
 | Application Python tests | 99 passed |
+| Publication audit tests | 44 passed |
+| Git hook integration tests | 11 passed |
+| Complete Python suite | 154 passed |
 | dbt analytical data tests | 77 passed |
 | Complete synthetic dbt build | 89 successful operations |
 | Python analytical integration tests | 103 passed |
@@ -479,13 +501,13 @@ The validated development baseline is:
 | TypeScript compilation and Vite build | Passed |
 | Repository secret scan | Passed |
 
-The three automated test suites contain 279 tests. The dbt build operation count includes its 77 data tests and must not be counted again.
+The automated test inventory contains 334 tests: 154 Python tests, 77 dbt data tests and 103 analytical integration tests. The dbt build operation count includes its 77 data tests and must not be counted again. The Python suite was rerun during publication safeguard development; analytical and frontend results are from the preceding validated baseline. The real Gitleaks integration was also tested separately against synthetic credentials in a disposable local repository.
 
 These results describe a particular repository and dependency state. Reverify them after changes; synthetic software validation does not establish actual railway performance or predictive skill.
 
 ### 6.5 Continuous integration
 
-Five GitHub Actions workflows are implemented:
+Six GitHub Actions workflows are defined:
 
 | Workflow | Validation |
 |---|---|
@@ -493,9 +515,12 @@ Five GitHub Actions workflows are implemented:
 | `.github/workflows/analytics-ci.yml` | Isolated synthetic dbt build and numerical integration tests |
 | `.github/workflows/frontend-ci.yml` | npm installation, audit, lint and build |
 | `.github/workflows/security-ci.yml` | Git history secret scan using Gitleaks |
-| `.github/workflows/notebook-ci.yml` | Notebook structural validation and publication audit |
+| `.github/workflows/notebook-ci.yml` | Notebook structural validation, publication audit and documentation links |
+| `.github/workflows/publication-ci.yml` | Committed file policy and complete available Git history audit |
 
 The workflows support validation without licensed railway datasets or external railway credentials. The analytical workflow generates its own deterministic fixtures and uses isolated source, database, target and log directories.
+
+All six workflows run on pull requests without path filters. Selected workflows retain push path filters; publication and security checks run on every push. CI provides a further validation layer after upload, not a preventative barrier against initial public exposure.
 
 ### 6.6 Public notebook validation
 
@@ -503,12 +528,14 @@ Install the additional development dependencies in the application environment:
 
 ```bash
 python -m pip install -r requirements-dev.txt
-python scripts/audit_public_notebooks.py
+python scripts/audit_public_notebooks.py --notebook-dir notebooks
 ```
 
 Review notebook source, metadata and outputs before publication. See [notebook documentation](../notebooks/README.md). Automated audits supplement, rather than replace, manual review.
 
-### Documentation integrity
+The standalone notebook auditor uses nbformat schema validation and shares publication content checks with the Git blob auditor. Errors block validation; warnings require review.
+
+### 6.7 Documentation integrity
 
 Internal Markdown links can be validated from the repository root:
 
@@ -617,27 +644,111 @@ If enabled, investigate:
 
 An empty live dashboard is expected when running in historical-only mode.
 
-## 8. Repository hygiene
+### 7.8 Publication hook rejects a commit or push
 
-The repository excludes local development environments, credentials, generated database files, trained model artefacts and frontend build outputs.
+Read the reported audit category and inspect the affected staged files or
+outgoing commits locally. Do not paste credentials or restricted data into
+issue reports. Verify that Python and Gitleaks are available on `PATH`.
+A shallow clone must be completed before a push can pass the history audit.
+If a secret has already been exposed, revoke or rotate it and investigate
+its exposure; deleting the file in a later commit is not sufficient.
+Do not bypass a failed hook as a routine troubleshooting measure.
 
-Before committing changes:
+## 8. Repository hygiene and publication safeguards
+
+### 8.1 Publication policy
+
+The public repository is a source-code distribution, not a distribution of
+licensed railway observations, trained models, operational databases or
+private research outputs. Keep these materials, credentials, logs and local
+build artefacts outside the tracked source tree. See the
+[publication policy](data_sources_and_licensing.md).
+
+The public history is separate from the original private development history.
+Do not merge, fetch into this repository or push the original private history
+as part of routine development. Removing a file from the current tree does
+not remove it from earlier Git objects.
+
+The publication auditor uses an explicit file-type and path policy, with
+specific exceptions for required configuration and reference files. It rejects
+prohibited paths, unsupported Git entry types, non-text content and notebook
+publication errors. Files larger than 256 KiB generate a warning; files larger
+than 1 MiB are rejected. Review warnings and any proposed policy exceptions
+before publication. An allowed extension is not evidence of redistribution rights.
+
+### 8.2 Activate local Git hooks
+
+The version-controlled hooks are in `.githooks/`. Git does not activate these
+automatically when cloning. From the repository root, first inspect any
+existing hook configuration:
+
+```bash
+git config --show-origin --get core.hooksPath
+```
+
+No output normally means no custom path is configured. If an existing path
+is configured, review it before replacing it. After verifying the hook files
+and installing the dependencies in section 2.3, activate them for this clone:
+
+```bash
+git config --local core.hooksPath .githooks
+git config --show-origin --get core.hooksPath
+```
+
+The pre-commit hook audits the Git index and scans the staged diff with
+Gitleaks. The pre-push hook audits the complete ancestry of the outgoing
+commit objects and scans their history for secrets. Both block on validation
+errors or scanner failures, including a missing scanner. Warnings from the
+publication auditor alone are non-blocking.
+
+The pre-push policy permits branch references and lightweight tags pointing
+to commits, and permits deletions in those namespaces. Annotated tags and
+other reference namespaces are rejected. Complete, non-shallow history is
+required. These restrictions are deliberate conservative publication choices.
+
+### 8.3 Manual review and audits
+
+Before committing, inspect the exact staged changes locally:
 
 ```bash
 git status --short
-
 git diff --check
-
+git diff --cached --check
 git diff --cached --stat
+git diff --cached
+python3 scripts/audit_publication.py --staged
 ```
 
-Review staged changes for credentials, diagnostic captures and unintended generated files.
+To inspect committed content and history:
 
-The presence of an ignore rule does not remove files that are already tracked by Git.
+```bash
+python3 scripts/audit_publication.py --commit HEAD
+python3 scripts/audit_publication.py --history
+python3 scripts/audit_publication.py --history-from HEAD
+```
 
-Historical source data and previously tracked diagnostic material require a separate review before public repository release. Removing files from the current tree does not remove earlier Git objects. Public release requires a separately verified public-safe history, including review of notebook outputs, screenshots, logs, databases and trained model artefacts. Secret scanning alone does not establish data publication rights.
+The history mode inspects locally referenced history and HEAD; the explicit
+history mode inspects the specified commit ancestry. The auditor checks Git
+blobs rather than unstaged working-tree contents.
 
-In particular, the rights to redistribute historical railway data should be established independently of the rights to access it for development.
+Run the local safeguards manually when diagnosing problems:
+
+```bash
+.githooks/pre-commit
+gitleaks git . --log-opts="--all" --redact=100
+```
+
+### 8.4 Limitations
+
+Ignore rules do not remove already tracked files. Hooks can be bypassed or
+changed locally and must be enabled separately in each clone. The checks do
+not comprehensively validate commit messages, reference names, Git metadata,
+scanner configuration or restricted information embedded in permitted text
+files. Secret scanning is heuristic and does not establish licensing compliance.
+CI runs after content reaches the remote. Manual review before pushing remains
+essential, including review of notebook source, diagnostic captures and
+redistribution permissions. Do not publish private material merely because an
+automated check passes.
 
 ## 9. Deployment considerations
 
@@ -671,7 +782,11 @@ For routine changes:
 4. Run the relevant application, analytical or frontend checks.
 5. Review any affected documentation.
 6. Inspect the Git diff and staged files.
-7. Commit and push the changes.
+7. Ensure the local publication hooks are active; commit and push the reviewed feature branch.
+8. Open a pull request and review the six CI checks before merging.
+9. Update local `main` after the merge.
+
+Branch protection is planned; do not assume these checks are enforced by GitHub until the repository settings have been verified.
 
 For changes affecting multiple application layers, validate the complete integrated workflow before merging.
 
